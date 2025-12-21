@@ -16,7 +16,7 @@ if (!defined("ICMS_ROOT_PATH")) die("ICMS root path not defined");
 /**  General Information  */
 $modversion = array(
   'name'=> _MI_NEWS_MD_NAME,
-  'version'=> "1.19",
+  'version'=> "1.20",
   'description'=> _MI_NEWS_MD_DESC,
   'author'=> "Madfish (Simon Wilkinson) & fiammybe (David Janssens)",
   'credits'=> "Functionality is based on the legacy News module, but this is a clean rewrite in IPF.",
@@ -24,7 +24,10 @@ $modversion = array(
   'license'=> "GNU General Public License (GPL)",
   'official'=> 0,
   'dirname'=> basename(dirname(__FILE__ )),
-
+   'status_version' => "1.20 Beta",
+'status' => "Beta",
+'date' => "21 December 2025",
+'warning' => _CO_ICMS_WARNING_BETA,
 /**  Images information  */
   'iconsmall'=> "images/icon_small.png",
   'iconbig'=> "images/icon_big.png",
@@ -34,9 +37,9 @@ $modversion = array(
   'author_word'=> "This module is best used with the Sprockets utility module also installed (2.01 and higher).",
 
 /** Contributors */
-  'developer_website_url' => "https://www.isengard.biz",
-  'developer_website_name' => "Isengard.biz",
-  'developer_email' => "simon@isengard.biz");
+  'developer_website_url' => "https://www.github.com",
+  'developer_website_name' => "Github",
+  'developer_email' => "david.j@impresscms.org");
 
 $modversion['people']['developers'][] = "Madfish (Simon Wilkinson)";
 $modversion['people']['developers'][] = "fiammybe (David Janssens)";
