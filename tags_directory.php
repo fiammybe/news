@@ -33,21 +33,20 @@ if (icms_get_module_status("sprockets")) {
 		'sprockets');
 
 	// get a list of tags containing online articles using a JOIN between article and taglink tables
-
-	$query = $rows = $tag_article_count = '';
-
-	$query = "SELECT DISTINCT `tid` FROM " . $news_article_handler->table . ", "
-			. $sprockets_taglink_handler->table
-			. " WHERE `article_id` = `iid`"
-			. " AND `online_status` = '1'"
-			. " AND `date` < '" . time() . "'"
-			. " AND `mid` = '" . $newsModule->getVar('mid') . "'"
-			. " AND `item` = 'article'";
+	// Use sprintf for secure query construction with proper integer casting
+	$query = sprintf(
+		"SELECT DISTINCT `tid` FROM %s, %s WHERE `article_id` = `iid` AND `online_status` = '1' AND `date` < %d AND `mid` = %d AND `item` = 'article'",
+		$news_article_handler->table,
+		$sprockets_taglink_handler->table,
+		(int)time(),
+		(int)$newsModule->getVar('mid')
+	);
 
 	$result = icms::$xoopsDB->query($query);
 
 	if (!$result) {
-		echo 'Error';
+		icms_core_Message::error(_CO_NEWS_DATABASE_ERROR);
+		redirect_header('index.php', 3, _CO_NEWS_DATABASE_ERROR);
 		exit;
 
 	} else {

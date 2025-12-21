@@ -127,3 +127,7 @@ define("_CO_SPROCKETS_TAG_NAVIGATION_ENABLE", "Als Navigationelement aktivieren"
 define("_CO_SPROCKETS_TAG_NAVIGATION_DISABLE", "Als Navigationelement anzeigen");
 define("_CO_SPROCKETS_TAG_NAVIGATION_ENABLED", "Navigationelement aktiviert");
 define("_CO_SPROCKETS_TAG_NAVIGATION_DISABLED", "Navigationelement deaktiviert");
+
+// Error messages
+define("_CO_NEWS_DATABASE_ERROR", "Ein Datenbankfehler ist aufgetreten. Bitte versuchen Sie es später erneut.");
+define("_CO_NEWS_INVALID_TOKEN", "Ungültiges Sicherheitstoken. Bitte versuchen Sie es erneut.");

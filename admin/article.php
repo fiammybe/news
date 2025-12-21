@@ -66,8 +66,15 @@ if (isset($_GET['tag_id'])) {
 	}
 }
 $clean_tag_id = isset($_GET['tag_id']) ? intval($_GET['tag_id']) : 0 ;
-if (isset($_GET['op'])) $clean_op = htmlentities($_GET['op']);
-if (isset($_POST['op'])) $clean_op = htmlentities($_POST['op']);
+
+// Use proper whitelist validation for operation parameter
+$clean_op = '';
+if (isset($_GET['op']) && in_array($_GET['op'], $valid_op, TRUE)) {
+	$clean_op = $_GET['op'];
+}
+if (isset($_POST['op']) && in_array($_POST['op'], $valid_op, TRUE)) {
+	$clean_op = $_POST['op'];
+}
 
 if (in_array($clean_op,$valid_op,TRUE)){
   switch ($clean_op) {

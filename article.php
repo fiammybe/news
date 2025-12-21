@@ -235,18 +235,20 @@ if($articleObj && !$articleObj->isNew()) {
 			$newsModule = icms_getModuleInfo(basename(dirname(__FILE__)));
 			
 			// first, count the number of articles for the pagination control
-			$group_query = "SELECT count(*) FROM " . $news_article_handler->table . ", "
-					. $sprockets_taglink_handler->table
-					. " WHERE `article_id` = `iid`"
-					. " AND `online_status` = '1'"
-					. " AND `date` < '" . time() . "'"
-					. " AND `tid` = '" . $clean_tag_id . "'"
-					. " AND `mid` = '" . (int)$newsModule->getVar('mid') . "'"
-					. " AND `item` = 'article'";
+			// Use proper integer casting and sprintf for secure query construction
+			$group_query = sprintf(
+				"SELECT count(*) FROM %s, %s WHERE `article_id` = `iid` AND `online_status` = '1' AND `date` < %d AND `tid` = %d AND `mid` = %d AND `item` = 'article'",
+				$news_article_handler->table,
+				$sprockets_taglink_handler->table,
+				(int)time(),
+				(int)$clean_tag_id,
+				(int)$newsModule->getVar('mid')
+			);
 			
 			$result = icms::$xoopsDB->query($group_query);
 			if (!$result) {
-				echo 'Error';
+				icms_core_Message::error(_CO_NEWS_DATABASE_ERROR);
+				redirect_header('index.php', 3, _CO_NEWS_DATABASE_ERROR);
 				exit;
 				
 			} else {
@@ -258,21 +260,23 @@ if($articleObj && !$articleObj->isNew()) {
 			}
 			
 			// second, get the articles
-			$query = "SELECT * FROM " . $news_article_handler->table . ", "
-					. $sprockets_taglink_handler->table
-					. " WHERE `article_id` = `iid`"
-					. " AND `online_status` = '1'"
-					. " AND `date` < '" . time() . "'"
-					. " AND `tid` = '" . $clean_tag_id . "'"
-					. " AND `mid` = '" . (int)$newsModule->getVar('mid') . "'"
-					. " AND `item` = 'article'"
-					. " ORDER BY `date` DESC"
-					. " LIMIT " . $clean_start . ", " . (int)icms::$module->config['number_of_articles_per_page'];
+			// Use proper integer casting and sprintf for secure query construction
+			$query = sprintf(
+				"SELECT * FROM %s, %s WHERE `article_id` = `iid` AND `online_status` = '1' AND `date` < %d AND `tid` = %d AND `mid` = %d AND `item` = 'article' ORDER BY `date` DESC LIMIT %d, %d",
+				$news_article_handler->table,
+				$sprockets_taglink_handler->table,
+				(int)time(),
+				(int)$clean_tag_id,
+				(int)$newsModule->getVar('mid'),
+				(int)$clean_start,
+				(int)icms::$module->config['number_of_articles_per_page']
+			);
 
 			$result = icms::$xoopsDB->query($query);
 
 			if (!$result) {
-				echo 'Error';
+				icms_core_Message::error(_CO_NEWS_DATABASE_ERROR);
+				redirect_header('index.php', 3, _CO_NEWS_DATABASE_ERROR);
 				exit;
 				
 			} else {
