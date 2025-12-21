@@ -121,12 +121,7 @@ function news_validate($input_var, $valid_vars) {
 		switch ($type) {
 			case 'int':
 			case 'integer':
-				$clean_var[$key] = $dirty_int = $clean_int = 0;
-				if (filter_var($input_var[$key], FILTER_VALIDATE_INT) == TRUE) {
-					$dirty_int = filter_var($input_var[$key], FILTER_SANITIZE_NUMBER_INT);
-					$clean_int = mysql_real_escape_string($dirty_int);
-					$clean_var[$key] = (int)$clean_int;
-				}
+				$clean_var[$key] = (int)filter_var($input_var[$key], FILTER_SANITIZE_NUMBER_INT);
 				break;
 
 			case 'html': // tolerate (but encode) html tags and entities
@@ -138,7 +133,8 @@ function news_validate($input_var, $valid_vars) {
 					$dirty_html = trim($input_var[$key]);
 					// keep html tags but encode entities and special characters
 					$dirty_html = filter_var($dirty_html, FILTER_SANITIZE_SPECIAL_CHARS);
-					$clean_html = mysql_real_escape_string($dirty_html);
+					// Use ImpressCMS database escape method
+					$clean_html = icms::$xoopsDB->escape($dirty_html);
 					$clean_var[$key] = (string)$clean_html;
 				}
 				break;
@@ -152,7 +148,8 @@ function news_validate($input_var, $valid_vars) {
 					$dirty_text = trim($input_var[$key]);
 					// strip html tags, encode quotes and special characters
 					$dirty_text = filter_var($dirty_text, FILTER_SANITIZE_STRING);
-					$clean_text = mysql_real_escape_string($dirty_text);
+					// Use ImpressCMS database escape method
+					$clean_text = icms::$xoopsDB->escape($dirty_text);
 					$clean_var[$key] = (string)$clean_text;
 				}
 				break;
@@ -160,14 +157,15 @@ function news_validate($input_var, $valid_vars) {
 			case 'name':
 				// initialise
 				$clean_var[$key] = $clean_name = $dirty_name = '';
-				$pattern = '^[a-zA-Z\-\']{1,60}$';
+				$pattern = '/^[a-zA-Z\-\']{1,60}$/';
 				// test for string + alphanumeric
 				if (is_string($input_var[$key]) && preg_match($pattern, $input_var[$key])) {
 					// trim fore and aft whitespace
 					$dirty_name = trim($input_var[$key]);
 					// strip html tags, encode quotes and special characters
 					$dirty_name = filter_var($dirty_name, FILTER_SANITIZE_STRING);
-					$clean_name = mysql_real_escape_string($dirty_name);
+					// Use ImpressCMS database escape method
+					$clean_name = icms::$xoopsDB->escape($dirty_name);
 					$clean_var[$key] = (string)$clean_name;
 				}
 				break;
@@ -176,8 +174,8 @@ function news_validate($input_var, $valid_vars) {
 				$clean_var[$key] = $dirty_email = $clean_email = '';
 				if (filter_var($input_var[$key], FILTER_VALIDATE_EMAIL) == TRUE) {
 					$dirty_email = filter_var($input_var[$key], FILTER_SANITIZE_EMAIL);
-					$clean_email = mysql_real_escape_string($dirty_email);
-					$clean_var[$key] = (string)$clean_email;
+					// Email doesn't need database escaping as it's validated
+					$clean_var[$key] = (string)$dirty_email;
 				}
 				break;
 
@@ -187,8 +185,8 @@ function news_validate($input_var, $valid_vars) {
 				// validate and sanitise URL
 				if (filter_var($input_var[$key], FILTER_VALIDATE_URL) == TRUE) {
 					$dirty_url = filter_var($input_var[$key], FILTER_SANITIZE_URL);
-					$clean_url = mysql_real_escape_string($dirty_url);
-					$clean_var[$key] = $clean_url;
+					// URL doesn't need database escaping as it's validated
+					$clean_var[$key] = $dirty_url;
 				}
 
 			case 'float':

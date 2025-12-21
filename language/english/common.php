@@ -128,3 +128,7 @@ define("_CO_NEWS_ARTICLE_SYNDICATED", "Syndicated?");
 define("_CO_NEWS_ARTICLE_SYNDICATED_DSC", "Include this article in RSS feeds?");
 define("_CO_NEWS_ARTICLE_ENABLE_SYNDICATION", "Enable RSS federation");
 define("_CO_NEWS_ARTICLE_DISABLE_SYNDICATION", "Disable RSS federation");
+
+// Error messages
+define("_CO_NEWS_DATABASE_ERROR", "A database error occurred. Please try again later.");
+define("_CO_NEWS_INVALID_TOKEN", "Invalid security token. Please try again.");

@@ -57,8 +57,11 @@ if (is_object(icms::$user)) {
 	}
 }
 
-$sql = "SELECT `date` FROM " . $news_article_handler->table . " WHERE (`date` > '0' AND `date` <= '"
-	. time() . "') ORDER BY `date` DESC";
+$sql = sprintf(
+	"SELECT `date` FROM %s WHERE (`date` > '0' AND `date` <= %d) ORDER BY `date` DESC",
+	$news_article_handler->table,
+	(int)time()
+);
 
 $rows = $news_article_handler->query($sql, null);
 

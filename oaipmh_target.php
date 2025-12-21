@@ -57,11 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 
 if (!empty($dirty_vars['resumptionToken']) && ($dirty_vars['verb'] == 'ListIdentifiers' 
 		|| $dirty_vars['verb'] == 'ListRecords' || $dirty_vars['verb'] == 'ListSets')) {
-	if(get_magic_quotes_gpc()) {
-		$dirty_vars = unserialize(stripslashes(urldecode($dirty_vars['resumptionToken'])));
-	} else {
-		$dirty_vars = unserialize(urldecode($dirty_vars['resumptionToken']));
-	}
+	// Unserialize the resumption token (magic_quotes_gpc removed in PHP 5.4+)
+	$dirty_vars = unserialize(urldecode($dirty_vars['resumptionToken']));
 	$dirty_vars['resumptionToken'] = TRUE;
 }
 

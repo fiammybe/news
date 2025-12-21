@@ -76,25 +76,22 @@ if ($clean_tag_id && icms_get_module_status("sprockets")) {
 			$news_feed->atom_link = '"' . NEWS_URL . 'rss.php?tag_id=' . $tagObj->getVar('tag_id') . '"';
 
 			// retrieve articles relevant to this tag using a JOIN to the taglinks table
-
-			$query = $rows = $tag_article_count = '';
-
-			$query = "SELECT * FROM " . $news_article_handler->table . ", "
-					. $sprockets_taglink_handler->table
-					. " WHERE `article_id` = `iid`"
-					. " AND `online_status` = '1'"
-					. " AND `syndicated` = '1'"
-					. " AND `date` < '" . time() . "'"
-					. " AND `tid` = '" . $clean_tag_id . "'"
-					. " AND `mid` = '" . $newsModule->getVar('mid') . "'"
-					. " AND `item` = 'article'"
-					. " ORDER BY `date` DESC"
-					. " LIMIT " . $newsModule->config['number_rss_items'];
+			// Use proper integer casting and sprintf for secure query construction
+			$query = sprintf(
+				"SELECT * FROM %s, %s WHERE `article_id` = `iid` AND `online_status` = '1' AND `syndicated` = '1' AND `date` < %d AND `tid` = %d AND `mid` = %d AND `item` = 'article' ORDER BY `date` DESC LIMIT %d",
+				$news_article_handler->table,
+				$sprockets_taglink_handler->table,
+				(int)time(),
+				(int)$clean_tag_id,
+				(int)$newsModule->getVar('mid'),
+				(int)$newsModule->config['number_rss_items']
+			);
 
 			$result = icms::$xoopsDB->query($query);
 
 			if (!$result) {
-				echo 'Error';
+				icms_core_Message::error(_CO_NEWS_DATABASE_ERROR);
+				redirect_header('index.php', 3, _CO_NEWS_DATABASE_ERROR);
 				exit;
 
 			} else {

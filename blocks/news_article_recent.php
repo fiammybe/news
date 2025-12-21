@@ -38,30 +38,32 @@ function news_article_recent_show($options) {
 
 	// retrieve the last XX articles
 	if (icms_get_module_status("sprockets") && ($options[1] || $untagged_content)) { // filter by tag
-		$query = $rows = $tag_article_count = '';
 		$article_object_array = array();
 		$sprockets_taglink_handler = icms_getModuleHandler('taglink', $sprocketsModule->getVar('dirname'),
 				'sprockets');
 		
-		$query = "SELECT * FROM " . $news_article_handler->table . ", "
-					. $sprockets_taglink_handler->table
-					. " WHERE `article_id` = `iid`"
-					. " AND `online_status` = '1'"
-					. " AND `date` <= '" . time() . "'";
+		// Ensure $options[1] is properly cast to integer
 		if ($untagged_content) {
 			$options[1] = 0;
 		}
-		$query .= " AND `tid` = '" . $options[1] . "'"
-					. " AND `mid` = '" . $newsModule->getVar('mid') . "'"
-					. " AND `item` = 'article'"
-					. " ORDER BY `date` DESC"
-					. " LIMIT " . '0, ' . $options[0]++;
+		$tid = (int)$options[1];
+		
+		// Use sprintf for secure query construction with proper integer casting
+		$query = sprintf(
+			"SELECT * FROM %s, %s WHERE `article_id` = `iid` AND `online_status` = '1' AND `date` <= %d AND `tid` = %d AND `mid` = %d AND `item` = 'article' ORDER BY `date` DESC LIMIT 0, %d",
+			$news_article_handler->table,
+			$sprockets_taglink_handler->table,
+			(int)time(),
+			$tid,
+			(int)$newsModule->getVar('mid'),
+			(int)$options[0] + 1
+		);
 
 		$result = icms::$xoopsDB->query($query);
 
 		if (!$result) {
-			echo 'Error: Recent articles block';
-			exit;
+			icms_core_Message::error('Error: Recent articles block');
+			return array();
 
 		} else {
 			$rows = $news_article_handler->convertResultSet($result);
