@@ -14,14 +14,14 @@
 if (!defined("ICMS_ROOT_PATH")) die("ICMS root path not defined");
 
 class NewsArticle extends icms_ipf_seo_Object {
-	
+
 	/**
 	 * Constructor
 	 *
 	 * @param object $handler NewsPostHandler object
 	 */
 	public function __construct(& $handler) {
-		
+
 		global $icmsConfig, $newsConfig;
 
 		parent::__construct($handler);
@@ -35,7 +35,7 @@ class NewsArticle extends icms_ipf_seo_Object {
 		$this->quickInitVar('description', XOBJ_DTYPE_TXTAREA, TRUE);
 		$this->quickInitVar('extended_text', XOBJ_DTYPE_TXTAREA, FALSE);
 		$this->quickInitVar('image', XOBJ_DTYPE_IMAGE, FALSE);
-		$this->quickInitVar('display_image', XOBJ_DTYPE_INT, TRUE, FALSE, FALSE, 
+		$this->quickInitVar('display_image', XOBJ_DTYPE_INT, TRUE, FALSE, FALSE,
 				icms_getconfig('display_image', 'news'));
 		$this->quickInitVar('rights', XOBJ_DTYPE_INT, FALSE);
 		$this->quickInitVar('language', XOBJ_DTYPE_TXTBOX, TRUE, FALSE, FALSE, _LANGCODE);
@@ -91,22 +91,22 @@ class NewsArticle extends icms_ipf_seo_Object {
 			'itemHandler' => 'article',
 			'method' => 'getTopicImageOptions',
 			'module' => 'news'));
-		
+
 		$this->setControl('display_image', array(
 			'name' => 'select',
 			'itemHandler' => 'article',
 			'method' => 'getTopicImageOptions',
 			'module' => 'news'));
-		
+
 		// image path
 		$this->setControl('image', array('name' => 'imageupload'));
 		$url = ICMS_URL . '/uploads/' . basename(dirname(dirname(__FILE__))) . '/';
 		$path = ICMS_ROOT_PATH . '/uploads/' . basename(dirname(dirname(__FILE__))) . '/';
 		$this->setImageDir($url, $path);
-		
+
 		$this->setControl('submitter', 'user');
 		$this->setControl('online_status', 'yesno');
-		
+
 		// hidden static fields
 		$this->hideFieldFromForm('type');
 		$this->hideFieldFromSingleView('type');
@@ -114,14 +114,14 @@ class NewsArticle extends icms_ipf_seo_Object {
 		$this->hideFieldFromSingleView('language');
 		$this->hideFieldFromForm('publisher');
 		$this->hideFieldFromSingleView('publisher');
-		
+
 		//hide the notification status field, its for internal use only
 		$this->hideFieldFromForm('article_notification_sent');
 		$this->hideFieldFromSingleView('article_notification_sent');
-		
+
 		// the oai_identifier must not be changed
 		$this->doMakeFieldreadOnly('oai_identifier');
-		
+
 		$this->IcmsPersistableSeoObject();
 	}
 
@@ -135,33 +135,33 @@ class NewsArticle extends icms_ipf_seo_Object {
 	 */
 	function getVar($key, $format = 's') {
 		if ($format == 's' && in_array($key, array ('creator', 'display_topic_image',
-			'display_image', 'rights', 'submitter', 'online_status', 'syndicated', 
+			'display_image', 'rights', 'submitter', 'online_status', 'syndicated',
 			'federated'))) {
 			// removed date from here
 			return call_user_func(array ($this, $key));
 		}
 		return parent :: getVar($key, $format);
 	}
-	
+
 	/**
 	 * Duplicates the functionality of toArray() but does not execute getVar() overrides that require DB calls
-	 * 
-	 * Use this function when parsing multiple articles for display. If a getVar() override executes 
-	 * a DB query (for example, to lookup a value in another table) then parsing multiple articles 
-	 * will trigger that query multiple times. If you are doing this for a multiple fields and a 
+	 *
+	 * Use this function when parsing multiple articles for display. If a getVar() override executes
+	 * a DB query (for example, to lookup a value in another table) then parsing multiple articles
+	 * will trigger that query multiple times. If you are doing this for a multiple fields and a
 	 * large number of articles, this can result in a huge number of queries. It is more efficient
-	 * then to build a reference buffer for each such field and then do the lookups in memory 
-	 * instead. However, you need to create a reference buffer for each value where you want to 
+	 * then to build a reference buffer for each such field and then do the lookups in memory
+	 * instead. However, you need to create a reference buffer for each value where you want to
 	 * avoid a DB lookup and manually assign the value in your code
 	 *
 	 * @return array
 	 */
 	public function toArrayWithoutOverrides() {
-		
+
 		$vars = $this->getVars();
 		$do_not_override = array(0 => 'tag', 1 => 'rights', 2 => 'display_image');
 		$ret = array();
-		
+
 		foreach ($vars as $key => $var) {
 			if (in_array($key, $do_not_override)) {
 				$value = $this->getVar($key, 'e');
@@ -179,23 +179,23 @@ class NewsArticle extends icms_ipf_seo_Object {
 			$ret['deleteItemLink'] = $controller->getDeleteItemLink($this, FALSE, TRUE);
 			$ret['printAndMailLink'] = $controller->getPrintAndMailLink($this);
 		}
-		
+
 		return $ret;
 	}
-	
+
 	/**
 	 * Converts pipe-delimited creator field to comma separated for user side presentation
-	 * 
+	 *
 	 * @return	string
 	 */
 	public function creator() {
-		
+
 		$creator = '';
 		$creator = $this->getVar('creator', 'e');
-		
+
 		return str_replace("|", ", ",  $creator);
 	}
-	
+
 	/**
 	 * Customise object itemLink to append the SEO-friendly string.
 	 */
@@ -204,50 +204,50 @@ class NewsArticle extends icms_ipf_seo_Object {
 		$short_url = $this->short_url();
 		if (!empty($short_url))
 		{
-			$seo_url = '<a href="' . $this->getItemLink(TRUE) . '&amp;title=' . $this->short_url() 
+			$seo_url = '<a href="' . $this->getItemLink(TRUE) . '&amp;title=' . $this->short_url()
 				. '">' . $this->getVar('title', 'e') . '</a>';
 		}
 		else
 		{
 			$seo_url = $this->getItemLink(FALSE);
 		}
-		
+
 		return $seo_url;
 	}
-	
+
 	/**
 	 * Converts the display_topic_image field to human readable value
-	 * 
+	 *
 	 * @return string
 	 */
-	
+
 	public function display_topic_image() {
-		
+
 		$display_topic_image = $this->getVar('display_topic_image', 'e');
-		
+
 		switch ($display_topic_image) {
 			case "1":
 				return _CO_NEWS_ARTICLE_LEFT;
 				break;
-			
+
 			case "2":
 				return _CO_NEWS_ARTICLE_RIGHT;
 				break;
-			
+
 			default: // case "0"
 				return _CO_NEWS_ARTICLE_NO;
 			}
 		}
-	
+
 	/**
 	 * Returns an image tag to display the lead image for this article
 	 *
-	 * @return string 
+	 * @return string
 	 */
 	public function get_image_tag() {
-		
+
 		$image = $image_tag = '';
-		
+
 		$image = $this->getVar('image', 'e');
 		if (!empty($image)) {
 			$image_tag = '/uploads/' . basename(dirname(dirname(__FILE__))) . '/article/'
@@ -259,37 +259,37 @@ class NewsArticle extends icms_ipf_seo_Object {
 
 	/**
 	 * Converts the display_image field to human readable value
-	 * 
+	 *
 	 * @return string
 	 */
-	
+
 	public function display_image() {
-		
+
 		$display_image = $this->getVar('display_image', 'e');
-		
+
 		switch ($display_image) {
 			case "1":
 				return _CO_NEWS_ARTICLE_LEFT;
 				break;
-			
+
 			case "2":
 				return _CO_NEWS_ARTICLE_RIGHT;
 				break;
-			
+
 			default: // case "0"
 				return _CO_NEWS_ARTICLE_NO;
 			}
 		}
-	
+
 	/**
 	 * Load tags linked to this post
-	 * 
+	 *
 	 * @return void
 	 */
 	public function loadTags() {
-		
+
 		$ret = '';
-		
+
 		$sprocketsModule = icms_getModuleInfo('sprockets');
 		if (icms_get_module_status("sprockets")) {
 			$sprockets_taglink_handler = icms_getModuleHandler('taglink',
@@ -301,17 +301,17 @@ class NewsArticle extends icms_ipf_seo_Object {
 
 	/**
 	 * Converts the rights ID into a human readable value with link
-	 * 
+	 *
 	 * @return string
 	 */
 	public function rights() {
-		
+
 		$rights_id = $rightsObj = $rights = $sprocketsModule = $sprockets_rights_handler = '';
-		
+
 		$rights_id = $this->getVar('rights', 'e');
-		
+
 		$sprocketsModule = icms_getModuleInfo('sprockets');
-		if (icms_get_module_status("sprockets")) { 
+		if (icms_get_module_status("sprockets")) {
 			$sprockets_rights_handler = icms_getModuleHandler('rights',
 				$sprocketsModule->getVar('dirname'), 'sprockets');
 			$rightsObj = $sprockets_rights_handler->get($rights_id);
@@ -319,13 +319,13 @@ class NewsArticle extends icms_ipf_seo_Object {
 		} else {
 			$rights = FALSE;
 		}
-		
+
 		return $rights;
 	}
 
 	/**
 	 * Returns the submitter's username and link to their account
-	 * 
+	 *
 	 * @return string
 	 */
 	public function submitter() {
@@ -334,19 +334,19 @@ class NewsArticle extends icms_ipf_seo_Object {
 
 	/**
 	 * Converts the online status of an object to a human readable icon with link toggle
-	 * 
-	 * @return string 
+	 *
+	 * @return string
 	 */
 	public function online_status() {
-		
+
 		$status = $button = '';
-		
+
 		$status = $this->getVar('online_status', 'e');
 		$button = '<a href="' . ICMS_URL . '/modules/' . basename(dirname(dirname(__FILE__)))
 			. '/admin/article.php?article_id=' . $this->getVar('article_id')
 			. '&amp;op=changeStatus">';
 		if ($status == FALSE) {
-			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_cancel.png" alt="' 
+			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_cancel.png" alt="'
 				. _CO_NEWS_ARTICLE_ONLINE . '" title="' . _CO_NEWS_ARTICLE_SWITCH_OFFLINE . '" /></a>';
 		} else {
 			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_ok.png" alt="'
@@ -354,62 +354,62 @@ class NewsArticle extends icms_ipf_seo_Object {
 		}
 		return $button;
 	}
-	
+
 	/**
 	 * Converts the syndicated field of an object to a human readable icon with link toggle
-	 * 
-	 * @return string 
+	 *
+	 * @return string
 	 */
 	public function syndicated() {
-		
+
 		$status = $button = '';
-		
+
 		$status = $this->getVar('syndicated', 'e');
 		$button = '<a href="' . ICMS_URL . '/modules/' . basename(dirname(dirname(__FILE__)))
 			. '/admin/article.php?article_id=' . $this->getVar('article_id')
 			. '&amp;op=changeSyndication">';
 		if ($status == FALSE) {
-			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_cancel.png" alt="' 
-				. _CO_NEWS_ARTICLE_ONLINE . '" title="' . _CO_NEWS_ARTICLE_DISABLE_SYNDICATION 
+			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_cancel.png" alt="'
+				. _CO_NEWS_ARTICLE_ONLINE . '" title="' . _CO_NEWS_ARTICLE_DISABLE_SYNDICATION
 				. '" /></a>';
 		} else {
-			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_ok.png" alt="' 
-				. _CO_NEWS_ARTICLE_OFFLINE . '" title="' . _CO_NEWS_ARTICLE_ENABLE_SYNDICATION 
+			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_ok.png" alt="'
+				. _CO_NEWS_ARTICLE_OFFLINE . '" title="' . _CO_NEWS_ARTICLE_ENABLE_SYNDICATION
 				. '" /></a>';
 		}
 		return $button;
 	}
-	
+
 	/**
 	 * Converts the federated field of an object to a human readable icon with link toggle
-	 * 
-	 * @return string 
+	 *
+	 * @return string
 	 */
 	public function federated() {
-		
+
 		$status = $button = '';
-		
+
 		$status = $this->getVar('federated', 'e');
 		$button = '<a href="' . ICMS_URL . '/modules/' . basename(dirname(dirname(__FILE__)))
 			. '/admin/article.php?article_id=' . $this->getVar('article_id')
 			. '&amp;op=changeFederation">';
 		if ($status == FALSE) {
-			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_cancel.png" alt="' 
-				. _CO_NEWS_ARTICLE_ONLINE . '" title="' . _CO_NEWS_ARTICLE_DISABLE_FEDERATION 
+			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_cancel.png" alt="'
+				. _CO_NEWS_ARTICLE_ONLINE . '" title="' . _CO_NEWS_ARTICLE_DISABLE_FEDERATION
 				. '" /></a>';
 		} else {
-			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_ok.png" alt="' 
-				. _CO_NEWS_ARTICLE_OFFLINE . '" title="' . _CO_NEWS_ARTICLE_ENABLE_FEDERATION 
+			$button .= '<img src="' . ICMS_IMAGES_SET_URL . '/actions/button_ok.png" alt="'
+				. _CO_NEWS_ARTICLE_OFFLINE . '" title="' . _CO_NEWS_ARTICLE_ENABLE_FEDERATION
 				. '" /></a>';
 		}
 		return $button;
 	}
-	
+
 	/**
 	 * Formats articles for user-side display, prepares them for insertion to templates
-	 * 
+	 *
 	 * @param object $articleObj
-	 * @return array 
+	 * @return array
 	 */
 	function prepareArticleForDisplay($with_overrides = TRUE) {
 
@@ -440,7 +440,7 @@ class NewsArticle extends icms_ipf_seo_Object {
 		$articleArray['extended_text'] = trim($articleArray['extended_text']);
 
 		// removed date method to use icms_core_DataFilter::formatTimestamp
-		$articleArray['date'] = icms_core_DataFilter::formatTimestamp($this->getVar('date', 'e'), icms_getConfig('date_format', 'news'));
+		$articleArray['date'] = formatTimestamp($this->getVar('date', 'e'), icms_getConfig('date_format', 'news'));
 		if (icms_getConfig('display_creator', 'news') == FALSE) {
 			unset($articleArray['creator']);
 		} else {
@@ -460,10 +460,10 @@ class NewsArticle extends icms_ipf_seo_Object {
 	 * Sends notifications to subscribers when a new article is published, called by afterSave()
 	 */
 	public function sendNotifArticlePublished() {
-		
+
 		$item_id = $module_handler = $module = $notification_handler = '';
 		$tags = array();
-		
+
 		$item_id = $this->id();
 		$module_handler = icms::handler('icms_module');
 		$module = $module_handler->getByDirname(basename(dirname(dirname(__FILE__))));
@@ -478,12 +478,12 @@ class NewsArticle extends icms_ipf_seo_Object {
 		$notification_handler->triggerEvent('global', 0, 'article_published', $tags,
 			array(), $module_id, 0);
 	}
-	
+
 	/**
 	* Return a linked username or full name for a specific $userid
-	* 
+	*
 	* @TODO: This functionality might be available from the core; if so should use that and get rid of this
-	* 
+	*
 	* @param integer $userid uid of the related user
 	* @param bool $name TRUE to return the fullname, FALSE to use the username; if TRUE and the user does not have fullname, username will be used instead
 	* @param array $users array already containing icms::$user objects in which case we will save a query
@@ -536,7 +536,7 @@ class NewsArticle extends icms_ipf_seo_Object {
 				// add contact info : email + PM
 				if ($withContact) {
 
-					$linkeduser .= '<a href="mailto:'.$user->getVar('email') 
+					$linkeduser .= '<a href="mailto:'.$user->getVar('email')
 					. '"><img style="vertical-align: middle;" src="' . ICMS_URL
 					. '/images/icons/email.gif' . '" alt="' . _US_SEND_MAIL . '" title="'
 					. _US_SEND_MAIL.'"/></a>';

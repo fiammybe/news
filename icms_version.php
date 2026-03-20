@@ -23,10 +23,10 @@ $modversion = array(
   'help'=> "",
   'license'=> "GNU General Public License (GPL)",
   'official'=> 0,
-  'dirname'=> basename(dirname(__FILE__ )),
+  'dirname'=> basename(__DIR__),
    'status_version' => "1.20 Beta",
 'status' => "Beta",
-'date' => "21 December 2025",
+'date' => "20 March 2026",
 'warning' => _CO_ICMS_WARNING_BETA,
 /**  Images information  */
   'iconsmall'=> "images/icon_small.png",
